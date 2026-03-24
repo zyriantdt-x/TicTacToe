@@ -1,32 +1,10 @@
-﻿using System;
-using System.IO;
-using System.Xml;
-using TicTacToeServer;
-using TicTacToeServer.Core;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using TicTacCore.Options;
 
-namespace TicTacCore
-{
-    class Program
-    {
-        private static bool IsRunning = true;
-        static void Main(string[] args)
-        {
-            System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
-            XmlDocument log4netConfig = new XmlDocument();
-            log4netConfig.Load(File.OpenRead("log4net.config"));
-            log4net.Config.XmlConfigurator.Configure(log4netConfig["log4net"]);
+IHostBuilder builder = Host.CreateDefaultBuilder( args );
 
-            GameEnvironment.Initialise();
-            while (IsRunning)
-            {
-                #region Console Commands
-                /*if (Console.ReadKey(true).Key == ConsoleKey.Enter)
-                {
-                    Console.Write("TTT > ");
-                    ConsoleCommandHandler.Invoke(Console.ReadLine());
-                }*/
-                #endregion
-            }
-        }
-    }
-}
+builder.ConfigureServices( ( ctx, services ) => {
+    services.AddOptions<ServerOptions>()
+        .Bind( ctx.Configuration.GetSection( nameof( ServerOptions ) ) );
+} );
