@@ -13,8 +13,6 @@ services:
       - "traefik.http.routers.ttcore.tls=true"
       - "traefik.http.services.ttcore.loadbalancer.server.port=1232"
       - "traefik.docker.network=traefik_default"
-      - "traefik.http.services.ttcore.loadbalancer.server.transport=ttcore-transport"
-      - "traefik.serversTransport.ttcore-transport.forwardingTimeouts.idleTimeout=0s"
   tictacclient:
     build:
       context: ./client
