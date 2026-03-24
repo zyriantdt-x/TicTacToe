@@ -5,7 +5,7 @@
 export const environment = {
   production: false,
 
-  WS_URL: "ws://localhost:1232" 
+  WS_URL: "wss://tictaccore.ellis.pw:443" 
 };
 
 /*
