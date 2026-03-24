@@ -1,0 +1,18 @@
+services:
+  tictaccore:
+    build:
+      context: ./server/TicTacCore
+      dockerfile: Dockerfile
+    networks:
+      - tictactoe
+    ports:
+      - "888:1232"
+  tictacclient:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    networks:
+      - tictactoe
+
+networks:
+  tictactoe:
