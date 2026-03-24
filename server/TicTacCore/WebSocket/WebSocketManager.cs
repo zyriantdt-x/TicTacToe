@@ -1,5 +1,6 @@
 ﻿using Fleck;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading;
@@ -10,20 +11,25 @@ using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
 
 namespace TicTacToeServer.WebSocket; 
-public class WebSocketManager : IHostedService {
-    private IWebSocketServer server;
-    private WebSocketClientManager client_manager;
-    private WebSocketHandlerManager handler_manager;
+internal class WebSocketManager : IHostedService {
+    private readonly ILogger<WebSocketManager> logger;
+    private readonly IWebSocketServer server;
+    private readonly WebSocketClientManager client_manager;
+    private readonly WebSocketHandlerManager handler_manager;
 
-    public WebSocketManager( WebSocketClientManager client_manager, WebSocketHandlerManager handler_manager, IOptions<ServerOptions> options ) {
+    public WebSocketManager( ILogger<WebSocketManager> logger,
+                             WebSocketClientManager client_manager, 
+                             WebSocketHandlerManager handler_manager, 
+                             IOptions<ServerOptions> options ) {
+        this.logger = logger;
         this.client_manager = client_manager;
         this.handler_manager = handler_manager;
         this.server = new WebSocketServer( $"ws://{options.Value.Host}:{options.Value.Port}" );
-        FleckLog.Level = LogLevel.Info;
+        FleckLog.Level = Fleck.LogLevel.Info;
     }
 
-    public WebSocketManager( string Host, uint Port ) {
-        _webSocketServer.Start( socket => {
+    public Task StartAsync( CancellationToken cancellationToken ) {
+        this.server.Start( socket => {
             socket.OnOpen = () => {
                 var Uuid = Guid.NewGuid().ToString();
                 log.Info( "Connection created -> " + socket.ConnectionInfo.ClientIpAddress + " (" + Uuid + ")" );
@@ -60,32 +66,12 @@ public class WebSocketManager : IHostedService {
                 }
             };
         } );
-
-        log.Info( "WebSocketManager (" + location + ") -> LOADED!" );
-    }
-
-    public static void LogMessage( string uuid, string msg, bool IsIncoming = true ) {
-        if( GameEnvironment.IsDebug ) {
-            if( IsIncoming )
-                log.Debug( "Message received (" + uuid + ") -> " + msg );
-            if( !IsIncoming )
-                log.Debug( "Message sent (" + uuid + ") -> " + msg );
-        }
-    }
-
-    public void Dispose() {
-        _webSocketClientManager.Dispose();
-        _webSocketServer.Dispose();
-        log.Info( "WebSocketManager -> DISPOSED!" );
-    }
-
-    public WebSocketClientManager GetWebSocketClientManager() => _webSocketClientManager;
-
-    public Task StartAsync( CancellationToken cancellationToken ) {
-        throw new NotImplementedException();
+        return Task.CompletedTask;
     }
 
     public Task StopAsync( CancellationToken cancellationToken ) {
-        throw new NotImplementedException();
+        this.client_manager.Dispose();
+        this.server.Dispose();
+        return Task.CompletedTask;
     }
 }
