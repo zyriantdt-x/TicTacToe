@@ -1,8 +1,10 @@
 ﻿using Fleck;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TicTacCore.Options;
 using TicTacToeServer.WebSocket.Handlers;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
@@ -13,20 +15,14 @@ public class WebSocketManager : IHostedService {
     private WebSocketClientManager client_manager;
     private WebSocketHandlerManager handler_manager;
 
-    public WebSocketManager( WebSocketClientManager client_manager, WebSocketHandlerManager handler_manager ) {
+    public WebSocketManager( WebSocketClientManager client_manager, WebSocketHandlerManager handler_manager, IOptions<ServerOptions> options ) {
         this.client_manager = client_manager;
         this.handler_manager = handler_manager;
+        this.server = new WebSocketServer( $"ws://{options.Value.Host}:{options.Value.Port}" );
         FleckLog.Level = LogLevel.Info;
     }
 
     public WebSocketManager( string Host, uint Port ) {
-        string location = "ws://" + Host + ":" + Port;
-        _webSocketServer = new WebSocketServer( location );
-        FleckLog.Level = LogLevel.Error;
-
-        _webSocketClientManager = new WebSocketClientManager();
-        _webSocketHandlerManager = new WebSocketHandlerManager();
-
         _webSocketServer.Start( socket => {
             socket.OnOpen = () => {
                 var Uuid = Guid.NewGuid().ToString();
