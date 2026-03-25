@@ -14,7 +14,7 @@ RUN npm install --legacy-peer-deps
 COPY . .
 
 # Build the Angular application
-RUN npm run build --prod
+RUN npx build
 
 # Stage 2: Serve the application using NGINX
 FROM nginx:alpine
