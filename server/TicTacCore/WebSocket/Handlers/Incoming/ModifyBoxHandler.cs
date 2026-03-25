@@ -1,57 +1,49 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TicTacToeServer.Game;
 using TicTacToeServer.Game.Utilities;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
 
-namespace TicTacToeServer.WebSocket.Handlers.Incoming
-{
-    public class ModifyBoxHandler : IncomingEvent
+namespace TicTacToeServer.WebSocket.Handlers.Incoming; 
+public class ModifyBoxHandler : IncomingEvent {
+    public string Identifier => "MODIFY_BOX";
+
+    public void Execute( WebSocketClient socket_client, MessageObject data ) // X, Y
     {
-        public string Identifier => "MODIFY_BOX";
+        Vector2 location = new( Convert.ToInt32( data.Body[ "x" ] ), Convert.ToInt32( data.Body[ "y" ] ) );
 
-        public void Execute(WebSocketClient SocketClient, MessageObject Data) // X, Y
-        {
-            var location = new Vector2(Convert.ToInt32(Data.Body["x"]), Convert.ToInt32(Data.Body["y"]));
+        BoardType boardType = socket_client.Game?.MasterPlayer.Uuid == socket_client.Uuid
+            ? BoardType.NAUGHT
+            : BoardType.CROSS;
 
-            BoardType boardType = SocketClient.Game.MasterPlayer.Uuid == SocketClient.Uuid
-                ? BoardType.NAUGHT
-                : BoardType.CROSS;
+        if( socket_client.Game is null ) {
+            socket_client.Send( new ErrorHandler( "Game is null" ) );
+            return;
+        }
 
-            if (!SocketClient.Game.HasStarted)
-            {
-                SocketClient.Send(new ErrorHandler("Game hasn't started"));
-                return;
-            }
+        if( !socket_client.Game.HasStarted ) {
+            socket_client.Send( new ErrorHandler( "Game hasn't started" ) );
+            return;
+        }
 
-            if ((SocketClient.Game.MasterPlayer.Uuid == SocketClient.Uuid && SocketClient.Game.IsHostPlaying) ||
-                (SocketClient.Game.SlavePlayer.Uuid == SocketClient.Uuid && !SocketClient.Game.IsHostPlaying))
-            {
+        if( ( socket_client.Game.MasterPlayer.Uuid == socket_client.Uuid && socket_client.Game.IsHostPlaying ) ||
+            ( socket_client.Game.SlavePlayer!.Uuid == socket_client.Uuid && !socket_client.Game.IsHostPlaying ) ) {
 
-                if (SocketClient.Game.ModifyBox(location, boardType))
-                {
-                    SocketClient.Game.SendToPlayers(new UpdateBoardHandler(location.X, location.Y, boardType));
+            if( socket_client.Game.ModifyBox( location, boardType ) ) {
+                socket_client.Game.SendToPlayers( new UpdateBoardHandler( location.X, location.Y, boardType ) );
 
-                    if (SocketClient.Game.CheckForWin())
-                    {
-                        SocketClient.Game.SendToPlayers(new PlayerWonHandler(SocketClient.Uuid, SocketClient.Nickname));
-                        SocketClient.Game.Dispose();
-                        return;
-                    }
-
-                    SocketClient.Game.NextPlayer();
+                if( socket_client.Game.CheckForWin() ) {
+                    socket_client.Game.SendToPlayers( new PlayerWonHandler( socket_client.Uuid, socket_client.Nickname ) );
+                    socket_client.Game.Dispose();
+                    return;
                 }
-                else
-                    SocketClient.Send(new ErrorHandler("Box is already filled"));
+
+                socket_client.Game.NextPlayer();
+            } else {
+                socket_client.Send( new ErrorHandler( "Box is already filled" ) );
             }
-            else
-            {
-                SocketClient.Send(new ErrorHandler("Not your go"));
-            }
+        } else {
+            socket_client.Send( new ErrorHandler( "Not your go" ) );
         }
     }
 }

@@ -19,4 +19,5 @@ builder.ConfigureServices( ( ctx, services ) => {
     services.AddSingleton<WebSocketHandlerManager>();
 
     services.AddSingleton<IncomingEvent, JoinGameHandler>();
+    services.AddSingleton<IncomingEvent, ModifyBoxHandler>();
 } );
