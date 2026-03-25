@@ -6,10 +6,10 @@ using TicTacToeServer.WebSocket.Utilities;
 
 namespace TicTacToeServer.WebSocket.Handlers; 
 public class WebSocketHandlerManager {
-    private readonly ICollection<IncomingEvent> incoming_events = [];
+    private readonly List<IncomingEvent> incoming_events = [];
 
-    public WebSocketHandlerManager(ICollection<IncomingEvent> incoming_events) {
-        this.incoming_events = incoming_events;
+    public WebSocketHandlerManager(IEnumerable<IncomingEvent> incoming_events) {
+        this.incoming_events = [ .. incoming_events ];
     }
 
     public IncomingEvent? GetIncomingEventHandler( string identifier ) {
