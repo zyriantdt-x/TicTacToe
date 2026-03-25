@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using TicTacCore.Options;
@@ -31,38 +32,34 @@ internal class WebSocketManager : IHostedService {
     public Task StartAsync( CancellationToken cancellationToken ) {
         this.server.Start( socket => {
             socket.OnOpen = () => {
-                var Uuid = Guid.NewGuid().ToString();
-                log.Info( "Connection created -> " + socket.ConnectionInfo.ClientIpAddress + " (" + Uuid + ")" );
-                var socketClient = new WebSocketClient( Uuid, socket );
-                _webSocketClientManager.RegisterSocketClient( socketClient );
+                string Uuid = Guid.NewGuid().ToString();
+                this.logger.LogInformation( $"Connection created -> {socket.ConnectionInfo.ClientIpAddress} ({Uuid})" );
+                WebSocketClient socketClient = new WebSocketClient( Uuid, socket );
+                this.client_manager.RegisterSocketClient( socketClient );
                 socketClient.Send( new HeyHandler( Uuid ) );
             };
 
             socket.OnClose = () => {
-                var socketClient = _webSocketClientManager.GetWebSocketClient( socket );
+                WebSocketClient socketClient = this.client_manager.GetWebSocketClient( socket );
                 GameEnvironment.GetGameManager().DestroyGame( socketClient.Game );
-                log.Info( "Connection destroyed -> " + socket.ConnectionInfo.ClientIpAddress + " (" + socketClient.Uuid + ")" );
-                _webSocketClientManager.DeregisterSocketClient( socket );
+                this.logger.LogInformation( $"Connection destroyed -> {socket.ConnectionInfo.ClientIpAddress} ({socketClient.Uuid})" );
+                this.client_manager.DeregisterSocketClient( socket );
             };
             socket.OnMessage = ( message ) => {
                 try {
-                    var Payload = JsonConvert.DeserializeObject<MessageObject>( message );
+                    MessageObject Payload = JsonSerializer.Deserialize<MessageObject>( message );
                     if( Payload.Event == null )
                         throw new Exception( "No event handler was passed." );
 
-                    var Handler = _webSocketHandlerManager.GetIncomingEventHandler( Payload.Event );
-                    if( Handler == null )
-                        throw new Exception( "No handler was found for specified identifier" );
+                    IncomingEvent Handler = this.handler_manager.GetIncomingEventHandler( Payload.Event ) ?? throw new Exception( "No handler was found for specified identifier" );
 
-                    var SocketClient = _webSocketClientManager.GetWebSocketClient( socket );
-                    if( SocketClient == null )
-                        throw new Exception( "No SocketClient instance was found for the socket connection" );
+                    WebSocketClient SocketClient = this.client_manager.GetWebSocketClient( socket ) ?? throw new Exception( "No SocketClient instance was found for the socket connection" );
 
-                    LogMessage( SocketClient.Uuid, message );
+                    this.logger.LogInformation( $"Message received from {SocketClient.Uuid} -> {message}" );
 
                     Handler.Execute( SocketClient, Payload );
                 } catch( Exception ex ) {
-                    log.Error( ex );
+                    this.logger.LogError( ex, "An error occurred processing a message" );
                 }
             };
         } );
