@@ -76,7 +76,7 @@ public class Game {
             }
         }
 
-        if( this.board[ 0, 0 ] != BoardType.UNFILLED && this.board[ 0, 0 ] == this.board[ 1, 1 ] && this.board[ 1, 1 ] == _boarthis.boardd[ 2, 2 ] ) {
+        if( this.board[ 0, 0 ] != BoardType.UNFILLED && this.board[ 0, 0 ] == this.board[ 1, 1 ] && this.board[ 1, 1 ] == this.board[ 2, 2 ] ) {
             return true;
         }
 
