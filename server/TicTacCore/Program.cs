@@ -23,4 +23,5 @@ builder.ConfigureServices( ( ctx, services ) => {
     services.AddSingleton<IncomingEvent, ModifyBoxHandler>();
     services.AddSingleton<IncomingEvent, ModifyNicknameHandler>();
     services.AddSingleton<IncomingEvent, NewGameHandler>();
+    services.AddSingleton<IncomingEvent, PingHandler>();
 } );
