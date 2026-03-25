@@ -1,108 +1,100 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq;
 using TicTacToeServer.Core;
 using TicTacToeServer.Game.Utilities;
 using TicTacToeServer.WebSocket.Utilities;
 
-namespace TicTacToeServer.Game
-{
-    public class Game
-    {
-        public string Uuid { get; }
-        private BoardType[,] _board;
+namespace TicTacToeServer.Game; 
+public class Game {
+    public string Uuid { get; } = GameManager.RandomString( 7 );
+    private BoardType[,] board;
 
-        public bool IsHostPlaying { get; private set; }
+    public bool IsHostPlaying { get; private set; } = true;
 
-        public WebSocketClient MasterPlayer { get; } // naughts
-        public WebSocketClient SlavePlayer { get; private set; } // crosses
+    public WebSocketClient MasterPlayer { get; } // naughts
+    public WebSocketClient? SlavePlayer { get; private set; } // crosses
 
-        public bool HasStarted;
+    public bool HasStarted { get; private set; } = false;
 
-        public Game(WebSocketClient masterPlayer)
+    public Game( WebSocketClient masterPlayer ) {
+        this.board = new BoardType[ 3, 3 ]
         {
-            Uuid = GameManager.RandomString(7);
+            { BoardType.UNFILLED, BoardType.UNFILLED, BoardType.UNFILLED },
+            { BoardType.UNFILLED, BoardType.UNFILLED, BoardType.UNFILLED },
+            { BoardType.UNFILLED, BoardType.UNFILLED, BoardType.UNFILLED }
+        };
 
-            _board = new BoardType[3,3]
-            {
-                { BoardType.UNFILLED, BoardType.UNFILLED, BoardType.UNFILLED },
-                { BoardType.UNFILLED, BoardType.UNFILLED, BoardType.UNFILLED },
-                { BoardType.UNFILLED, BoardType.UNFILLED, BoardType.UNFILLED }
-            };
+        this.MasterPlayer = masterPlayer;
+    }
 
-            MasterPlayer = masterPlayer;
-            HasStarted = false;
-            IsHostPlaying = true;
-        }
-
-        public bool AddSlavePlayer(WebSocketClient slavePlayer)
-        {
-            if (SlavePlayer != null) return false;
-            SlavePlayer = slavePlayer;
-            HasStarted = true;
-            return true;
-        }
-
-        public bool ModifyBox(Vector2 position, BoardType type, bool force = false)
-        {
-            if (_board[position.X, position.Y] != BoardType.UNFILLED && !force) return false;
-            _board[position.X, position.Y] = type;
-            return true;
-        }
-
-        public void SendToPlayers(OutgoingEvent handler)
-        {
-            MasterPlayer.Send(handler);
-            SlavePlayer.Send(handler);
-        }
-
-        public void NextPlayer()
-        {
-            IsHostPlaying = !IsHostPlaying;
-        }
-
-        public bool CheckForWin()
-        {
-            var ArrayHandler = new ArrayHandling<BoardType>();
-
-            for (int i = 0; i <= 2; i++)
-            {
-                var array = ArrayHandler.GetRow(_board, i);
-                var item = array.FirstOrDefault();
-                bool match = array.Skip(1).All(x => x == item && x != BoardType.UNFILLED);
-                if (match) return true;
-            }
-
-            for (int i = 0; i <= 2; i++)
-            {
-                var array = ArrayHandler.GetColumn(_board, i);
-                var item = array.FirstOrDefault();
-                bool match = array.Skip(1).All(x => x == item && x != BoardType.UNFILLED);
-                if (match) return true;
-            }
-
-            if (_board[0, 0] != BoardType.UNFILLED && _board[0, 0] == _board[1, 1] && _board[1, 1] == _board[2, 2]) return true;
-            if (_board[0, 2] != BoardType.UNFILLED && _board[0, 2] == _board[1, 1] && _board[1, 1] == _board[2, 0]) return true;
-
-
+    public bool AddSlavePlayer( WebSocketClient slave_player ) {
+        if( this.SlavePlayer is not null ) {
             return false;
         }
 
-        public void Dispose()
-        {
-            this.MasterPlayer.EndGame();
-            this.SlavePlayer.EndGame();
+        this.SlavePlayer = slave_player;
+        this.HasStarted = true;
+
+        return true;
+    }
+
+    public bool ModifyBox( Vector2 position, BoardType type, bool force = false ) {
+        if( this.board[ position.X, position.Y ] != BoardType.UNFILLED && !force ) {
+            return false;
         }
 
-        public BoardType[,] GetBoardData() => _board;
+        this.board[ position.X, position.Y ] = type;
+        return true;
     }
 
-    public enum BoardType
-    {
-        UNFILLED,
-        NAUGHT,
-        CROSS
+    public void SendToPlayers( OutgoingEvent handler ) {
+        this.MasterPlayer.Send( handler );
+        this.SlavePlayer?.Send( handler );
     }
+
+    public void NextPlayer() {
+        this.IsHostPlaying = !this.IsHostPlaying;
+    }
+
+    public bool CheckForWin() {
+        ArrayHandling<BoardType> array_handler = new();
+
+        for( int i = 0; i <= 2; i++ ) {
+            BoardType[] array = array_handler.GetRow( this.board, i );
+            BoardType item = array.FirstOrDefault();
+            bool match = array.Skip( 1 ).All( x => x == item && x != BoardType.UNFILLED );
+            if( match ) {
+                return true;
+            }
+        }
+
+        for( int i = 0; i <= 2; i++ ) {
+            BoardType[] array = array_handler.GetColumn( this.board, i );
+            BoardType item = array.FirstOrDefault();
+            bool match = array.Skip( 1 ).All( x => x == item && x != BoardType.UNFILLED );
+            if( match ) {
+                return true;
+            }
+        }
+
+        if( this.board[ 0, 0 ] != BoardType.UNFILLED && this.board[ 0, 0 ] == this.board[ 1, 1 ] && this.board[ 1, 1 ] == _boarthis.boardd[ 2, 2 ] ) {
+            return true;
+        }
+
+        return this.board[ 0, 2 ] != BoardType.UNFILLED && this.board[ 0, 2 ] == this.board[ 1, 1 ] && this.board[ 1, 1 ] == this.board[ 2, 0 ];
+    }
+
+    public void Dispose() {
+        this.MasterPlayer.EndGame();
+        this.SlavePlayer?.EndGame();
+    }
+
+    public BoardType[,] GetBoardData() {
+        return this.board;
+    }
+}
+
+public enum BoardType {
+    UNFILLED,
+    NAUGHT,
+    CROSS
 }
