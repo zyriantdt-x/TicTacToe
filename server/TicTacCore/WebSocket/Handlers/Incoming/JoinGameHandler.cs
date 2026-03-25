@@ -1,38 +1,36 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
 
-namespace TicTacToeServer.WebSocket.Handlers.Incoming
-{
-    public class JoinGameHandler : IncomingEvent
+namespace TicTacToeServer.WebSocket.Handlers.Incoming; 
+public class JoinGameHandler : IncomingEvent {
+    public string Identifier => "JOIN_GAME";
+
+    private readonly GameManager game_manager;
+
+    public JoinGameHandler( GameManager game_manager ) {
+        this.game_manager = game_manager;
+    }
+
+    public void Execute( WebSocketClient socket_client, MessageObject data ) // GameId
     {
-        public string Identifier => "JOIN_GAME";
+        string game_id = Convert.ToString( data.Body[ "uuid" ] )!;
 
-        public void Execute(WebSocketClient SocketClient, MessageObject Data) // GameId
-        {
-            var gameId = Convert.ToString(Data.Body["uuid"]);
-
-            var gameObject = GameEnvironment.GetGameManager().GetGame(gameId);
-            if (gameObject == null)
-            {
-                SocketClient.Send(new ErrorHandler("Game doesn't exist"));
-                return;
-            }
-
-            if (!gameObject.AddSlavePlayer(SocketClient))
-            {
-                SocketClient.Send(new ErrorHandler("Game already has two players"));
-                return;
-            }
-
-            SocketClient.SetGame(gameObject);
-            SocketClient.Send(new EstablishNewGameHandler(gameObject));
-            SocketClient.Send(new UpdateBoardHandler(gameObject));
-            gameObject.MasterPlayer.Send(new PlayerJoinedHandler(SocketClient.Uuid));
+        Game.Game? game = this.game_manager.GetGame( game_id );
+        if( game == null ) {
+            socket_client.Send( new ErrorHandler( "Game doesn't exist" ) );
+            return;
         }
+
+        if( !game.AddSlavePlayer( socket_client ) ) {
+            socket_client.Send( new ErrorHandler( "Game already has two players" ) );
+            return;
+        }
+
+        socket_client.SetGame( game );
+        socket_client.Send( new EstablishNewGameHandler( game ) );
+        socket_client.Send( new UpdateBoardHandler( game ) );
+        game.MasterPlayer.Send( new PlayerJoinedHandler( socket_client.Uuid ) );
     }
 }

@@ -4,6 +4,7 @@ using TicTacCore.Options;
 using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket;
 using TicTacToeServer.WebSocket.Handlers;
+using TicTacToeServer.WebSocket.Handlers.Incoming;
 using TicTacToeServer.WebSocket.Utilities;
 
 IHostBuilder builder = Host.CreateDefaultBuilder( args );
@@ -16,4 +17,6 @@ builder.ConfigureServices( ( ctx, services ) => {
     services.AddSingleton<GameManager>();
     services.AddSingleton<WebSocketClientManager>();
     services.AddSingleton<WebSocketHandlerManager>();
+
+    services.AddSingleton<IncomingEvent, JoinGameHandler>();
 } );
