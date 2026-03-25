@@ -12,7 +12,7 @@ services:
       
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ttcore-dev-dev.rule=Host(`tictaccore-dev.ellis.pw`)"
+      - "traefik.http.routers.ttcore-dev.rule=Host(`tictaccore-dev.ellis.pw`)"
       - "traefik.http.routers.ttcore-dev.entrypoints=websecure"
       - "traefik.http.routers.ttcore-dev.tls=true"
       - "traefik.http.services.ttcore-dev.loadbalancer.server.port=1232"
