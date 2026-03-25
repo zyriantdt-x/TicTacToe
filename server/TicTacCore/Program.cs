@@ -40,3 +40,5 @@ builder.ConfigureServices( ( ctx, services ) => {
     services.AddSingleton<IncomingEvent, SendMessageHandler>();
     services.AddSingleton<IncomingEvent, PingHandler>();
 } );
+
+await builder.Build().RunAsync();
