@@ -6,6 +6,10 @@ services:
     networks:
       - tictactoe
       - traefik_default
+    environment:
+      ServerOptions__Host: 0.0.0.0
+      ServerOptions__Port: 1232
+      
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.ttcore-dev-dev.rule=Host(`tictaccore-dev.ellis.pw`)"
