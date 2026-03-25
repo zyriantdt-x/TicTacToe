@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using TicTacCore.Options;
 using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket;
+using TicTacToeServer.WebSocket.Utilities;
 
 IHostBuilder builder = Host.CreateDefaultBuilder( args );
 
@@ -12,4 +13,5 @@ builder.ConfigureServices( ( ctx, services ) => {
 
     services.AddHostedService<WebSocketManager>();
     services.AddSingleton<GameManager>();
+    services.AddSingleton<WebSocketClientManager>();
 } );
