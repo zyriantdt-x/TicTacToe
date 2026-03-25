@@ -1,0 +1,34 @@
+services:
+  tictaccore:
+    build:
+      context: ./server/TicTacCore
+      dockerfile: Dockerfile
+    networks:
+      - tictactoe
+      - traefik_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ttcore-dev-dev.rule=Host(`tictaccore-dev.ellis.pw`)"
+      - "traefik.http.routers.ttcore-dev.entrypoints=websecure"
+      - "traefik.http.routers.ttcore-dev.tls=true"
+      - "traefik.http.services.ttcore-dev.loadbalancer.server.port=1232"
+      - "traefik.docker.network=traefik_default"
+  tictacclient:
+    build:
+      context: ./client
+      dockerfile: Dockerfile-dev
+    networks:
+      - tictactoe
+      - traefik_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ttclient-dev.rule=Host(`tictacclient-dev.ellis.pw`)"
+      - "traefik.http.routers.ttclient-dev.entrypoints=websecure"
+      - "traefik.http.routers.ttclient-dev.tls=true"
+      - "traefik.http.services.ttclient-dev.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik_default"
+
+networks:
+  tictactoe:
+  traefik_default:
+    external: true
