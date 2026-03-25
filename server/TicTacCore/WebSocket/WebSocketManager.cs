@@ -34,7 +34,7 @@ internal class WebSocketManager : IHostedService {
             socket.OnOpen = () => {
                 string Uuid = Guid.NewGuid().ToString();
                 this.logger.LogInformation( $"Connection created -> {socket.ConnectionInfo.ClientIpAddress} ({Uuid})" );
-                WebSocketClient socketClient = new WebSocketClient( Uuid, socket );
+                WebSocketClient socketClient = new( Uuid, socket );
                 this.client_manager.RegisterSocketClient( socketClient );
                 socketClient.Send( new HeyHandler( Uuid ) );
             };
@@ -47,9 +47,11 @@ internal class WebSocketManager : IHostedService {
             };
             socket.OnMessage = ( message ) => {
                 try {
-                    MessageObject Payload = JsonSerializer.Deserialize<MessageObject>( message );
-                    if( Payload.Event == null )
+                    MessageObject Payload = JsonSerializer.Deserialize<MessageObject>( message ) ?? throw new Exception("Failed to deserialise payload");
+                    
+                    if( Payload.Event is null ) {
                         throw new Exception( "No event handler was passed." );
+                    }
 
                     IncomingEvent Handler = this.handler_manager.GetIncomingEventHandler( Payload.Event ) ?? throw new Exception( "No handler was found for specified identifier" );
 
