@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using TicTacCore.Options;
+using TicTacCore.WebSocket.Handlers.Incoming;
 using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket;
 using TicTacToeServer.WebSocket.Handlers;
@@ -20,4 +21,5 @@ builder.ConfigureServices( ( ctx, services ) => {
 
     services.AddSingleton<IncomingEvent, JoinGameHandler>();
     services.AddSingleton<IncomingEvent, ModifyBoxHandler>();
+    services.AddSingleton<IncomingEvent, ModifyNicknameHandler>();
 } );
