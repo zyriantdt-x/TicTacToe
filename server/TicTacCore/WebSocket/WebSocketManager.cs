@@ -7,24 +7,29 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using TicTacCore.Options;
+using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket.Handlers;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
 
-namespace TicTacToeServer.WebSocket; 
+namespace TicTacToeServer.WebSocket;
+
 internal class WebSocketManager : IHostedService {
     private readonly ILogger<WebSocketManager> logger;
     private readonly IWebSocketServer server;
     private readonly WebSocketClientManager client_manager;
     private readonly WebSocketHandlerManager handler_manager;
+    private readonly GameManager game_manager;
 
     public WebSocketManager( ILogger<WebSocketManager> logger,
-                             WebSocketClientManager client_manager, 
-                             WebSocketHandlerManager handler_manager, 
+                             WebSocketClientManager client_manager,
+                             WebSocketHandlerManager handler_manager,
+                             GameManager game_manager,
                              IOptions<ServerOptions> options ) {
         this.logger = logger;
         this.client_manager = client_manager;
         this.handler_manager = handler_manager;
+        this.game_manager = game_manager;
         this.server = new WebSocketServer( $"ws://{options.Value.Host}:{options.Value.Port}" );
         FleckLog.Level = Fleck.LogLevel.Info;
     }
@@ -41,14 +46,14 @@ internal class WebSocketManager : IHostedService {
 
             socket.OnClose = () => {
                 WebSocketClient socketClient = this.client_manager.GetWebSocketClient( socket );
-                GameEnvironment.GetGameManager().DestroyGame( socketClient.Game );
+                this.game_manager.DestroyGame( socketClient.Game );
                 this.logger.LogInformation( $"Connection destroyed -> {socket.ConnectionInfo.ClientIpAddress} ({socketClient.Uuid})" );
                 this.client_manager.DeregisterSocketClient( socket );
             };
             socket.OnMessage = ( message ) => {
                 try {
-                    MessageObject Payload = JsonSerializer.Deserialize<MessageObject>( message ) ?? throw new Exception("Failed to deserialise payload");
-                    
+                    MessageObject Payload = JsonSerializer.Deserialize<MessageObject>( message ) ?? throw new Exception( "Failed to deserialise payload" );
+
                     if( Payload.Event is null ) {
                         throw new Exception( "No event handler was passed." );
                     }
