@@ -1,28 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
 
-namespace TicTacToeServer.WebSocket.Handlers.Incoming
-{
-    public class NewGameHandler : IncomingEvent
-    {
-        public string Identifier => "NEW_GAME";
+namespace TicTacToeServer.WebSocket.Handlers.Incoming; 
+public class NewGameHandler : IncomingEvent {
+    public string Identifier => "NEW_GAME";
 
-        public void Execute(WebSocketClient SocketClient, MessageObject Data)
-        {
-            var gameObject = GameEnvironment.GetGameManager().CreateGame(SocketClient);
-            if (!SocketClient.SetGame(gameObject))
-            {
-                SocketClient.Send(new ErrorHandler("Already in game"));
-                return;
-            }
+    private readonly GameManager game_manager;
 
-            SocketClient.Send(new EstablishNewGameHandler(gameObject));
-            SocketClient.Send(new UpdateBoardHandler(gameObject));
+    public NewGameHandler( GameManager game_manager ) {
+        this.game_manager = game_manager;
+    }
+
+    public void Execute( WebSocketClient socket_client, MessageObject data ) {
+        Game.Game game = this.game_manager.CreateGame( socket_client );
+        if( !socket_client.SetGame( game ) ) {
+            socket_client.Send( new ErrorHandler( "Already in game" ) );
+            return;
         }
+
+        socket_client.Send( new EstablishNewGameHandler( game ) );
+        socket_client.Send( new UpdateBoardHandler( game ) );
     }
 }
