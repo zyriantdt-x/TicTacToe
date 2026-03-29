@@ -6,6 +6,6 @@ public class ModifyNicknameHandler : IncomingEvent {
     public string Identifier => "MODIFY_NICKNAME";
 
     public void Execute( WebSocketClient socket_client, MessageObject data ) {
-        socket_client.Nickname = Convert.ToString( data.Body[ "nickname" ] ) ?? "NONAME";
+        socket_client.Nickname = data.Body[ "nickname" ].GetString() ?? "NONAME";
     }
 }

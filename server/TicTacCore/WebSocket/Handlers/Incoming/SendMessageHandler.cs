@@ -8,7 +8,12 @@ public class SendMessageHandler : IncomingEvent {
     public string Identifier => "SEND_MESSAGE";
 
     public void Execute( WebSocketClient socket_client, MessageObject data ) {
-        string message = Convert.ToString( data.Body[ "message" ] )!;
+        string? message = data.Body[ "message" ].GetString();
+        if( String.IsNullOrWhiteSpace( message ) ) {
+            socket_client.Send( new ErrorHandler( "Chat message cannot be null, empty or solely whitespace" ) );
+            return;
+        }
+
         if( message.Contains( '<' ) || message.Contains( '>' ) ) {
             socket_client.Send( new ErrorHandler( "Chat message can't contain special characters" ) );
             return;
