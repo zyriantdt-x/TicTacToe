@@ -8,7 +8,7 @@ public partial class OutgoingEvent {
         this.Body = new MessageObject( EventName );
     }
 
-    protected void AppendObject( string key, object val ) {
+    protected void AppendObject( string key, JsonElement val ) {
         this.Body.Body.Add( key, val );
     }
 
