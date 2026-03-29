@@ -22,7 +22,7 @@ public class WebSocketClient {
     }
 
     public bool SetGame( Game.Game game ) {
-        if( Game != null ) {
+        if( this.Game is null ) {
             return false;
         }
 
