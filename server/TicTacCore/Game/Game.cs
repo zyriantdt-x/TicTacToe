@@ -52,7 +52,7 @@ public class Game {
     }
 
     public void NextPlayer() {
-        this.IsHostPlaying = !this.IsHostPlaying;
+        this.IsMasterPlaying = !this.IsMasterPlaying;
     }
 
     public bool CheckForWin() {
