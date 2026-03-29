@@ -4,6 +4,7 @@ using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
 
 namespace TicTacToeServer.WebSocket.Handlers.Incoming; 
+
 public class JoinGameHandler : IncomingEvent {
     public string Identifier => "JOIN_GAME";
 
@@ -18,7 +19,7 @@ public class JoinGameHandler : IncomingEvent {
         string game_id = Convert.ToString( data.Body[ "uuid" ] )!;
 
         Game.Game? game = this.game_manager.GetGame( game_id );
-        if( game == null ) {
+        if( game is null ) {
             socket_client.Send( new ErrorHandler( "Game doesn't exist" ) );
             return;
         }
