@@ -45,9 +45,13 @@ internal class WebSocketManager : IHostedService {
             };
 
             socket.OnClose = () => {
-                WebSocketClient socketClient = this.client_manager.GetWebSocketClient( socket );
-                this.game_manager.DestroyGame( socketClient.Game );
-                this.logger.LogInformation( $"Connection destroyed -> {socket.ConnectionInfo.ClientIpAddress} ({socketClient.Uuid})" );
+                WebSocketClient socket_client = this.client_manager.GetWebSocketClient( socket ) ?? throw new Exception("Attempt to close an already closed socket");
+
+                if( socket_client.Game is not null ) {
+                    this.game_manager.DestroyGame( socket_client.Game );
+                }
+                
+                this.logger.LogInformation( $"Connection destroyed -> {socket.ConnectionInfo.ClientIpAddress} ({socket_client.Uuid})" );
                 this.client_manager.DeregisterSocketClient( socket );
             };
             socket.OnMessage = ( message ) => {
