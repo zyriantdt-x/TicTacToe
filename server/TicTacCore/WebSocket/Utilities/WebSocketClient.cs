@@ -8,6 +8,8 @@ public class WebSocketClient {
     public IWebSocketConnection WebSocketConnection { get; set; }
     public Game.Game? Game { get; private set; }
 
+    public bool IsMaster => this.Game?.MasterPlayer == this;
+
     public string Nickname { get; set; }
     public WebSocketClient( string uuid, IWebSocketConnection socket ) {
         this.Uuid = uuid;

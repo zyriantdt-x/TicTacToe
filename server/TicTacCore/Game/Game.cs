@@ -8,7 +8,7 @@ public class Game {
     public string Uuid { get; } = GameManager.RandomString( 7 );
     private BoardType[,] board;
 
-    public bool IsHostPlaying { get; private set; } = true;
+    public bool IsMasterPlaying { get; private set; } = true;
 
     public WebSocketClient MasterPlayer { get; } // naughts
     public WebSocketClient? SlavePlayer { get; private set; } // crosses

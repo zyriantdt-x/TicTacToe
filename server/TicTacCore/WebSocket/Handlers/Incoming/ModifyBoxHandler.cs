@@ -22,14 +22,19 @@ public class ModifyBoxHandler : IncomingEvent {
         }
 
         if( !socket_client.Game.HasStarted ) {
-            socket_client.Send( new ErrorHandler( "Game hasn't started" ) );
+            socket_client.Send( new ErrorHandler( "Game has not started" ) );
             return;
         }
 
-        if( ( socket_client.Game.MasterPlayer.Uuid == socket_client.Uuid && socket_client.Game.IsHostPlaying ) ||
-            ( socket_client.Game.SlavePlayer!.Uuid == socket_client.Uuid && !socket_client.Game.IsHostPlaying ) ) {
+        if( ( socket_client.IsMaster && socket_client.Game.IsMasterPlaying ) ||
+            ( !socket_client.IsMaster && !socket_client.Game.IsMasterPlaying ) ) {
 
-            if( socket_client.Game.ModifyBox( location, boardType ) ) {
+            if( !socket_client.Game.ModifyBox( location, boardType ) ) {
+                socket_client.Send( new ErrorHandler( "Box is already filled" ) );
+            return;
+        }
+
+
                 socket_client.Game.SendToPlayers( new UpdateBoardHandler( location.X, location.Y, boardType ) );
 
                 if( socket_client.Game.CheckForWin() ) {
@@ -40,9 +45,6 @@ public class ModifyBoxHandler : IncomingEvent {
 
                 socket_client.Game.NextPlayer();
             } else {
-                socket_client.Send( new ErrorHandler( "Box is already filled" ) );
-            }
-        } else {
             socket_client.Send( new ErrorHandler( "Not your go" ) );
         }
     }
