@@ -23,6 +23,7 @@ public class GameManager {
     }
 
     public void DestroyGame( Game game ) {
+        game.Dispose();
         this.games.Remove( game );
         this.logger.LogInformation( $"Destroyed game -> {game.Uuid} - Master: {game.MasterPlayer.Uuid}" );
     }

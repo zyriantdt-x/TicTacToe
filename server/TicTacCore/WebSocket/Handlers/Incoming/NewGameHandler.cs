@@ -16,6 +16,7 @@ public class NewGameHandler : IncomingEvent {
         Game.Game game = this.game_manager.CreateGame( socket_client );
         if( !socket_client.SetGame( game ) ) {
             socket_client.Send( new ErrorHandler( "Already in game" ) );
+            this.game_manager.DestroyGame( game );
             return;
         }
 

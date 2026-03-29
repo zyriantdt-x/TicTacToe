@@ -9,6 +9,12 @@ namespace TicTacToeServer.WebSocket.Handlers.Incoming;
 public class ModifyBoxHandler : IncomingEvent {
     public string Identifier => "MODIFY_BOX";
 
+    private readonly GameManager game_manager;
+
+    public ModifyBoxHandler( GameManager game_manager ) {
+        this.game_manager = game_manager;
+    }
+
     public void Execute( WebSocketClient socket_client, MessageObject data ) // X, Y
     {
         Vector2 location = new( ( ( JsonElement )data.Body[ "x" ] ).GetInt32(), ( ( JsonElement )data.Body[ "y" ] ).GetInt32() );
@@ -40,7 +46,7 @@ public class ModifyBoxHandler : IncomingEvent {
 
             if( socket_client.Game.CheckForWin() ) {
                 socket_client.Game.SendToPlayers( new PlayerWonHandler( socket_client.Uuid, socket_client.Nickname ) );
-                socket_client.Game.Dispose();
+                this.game_manager.DestroyGame( socket_client.Game );
                 return;
             }
 
