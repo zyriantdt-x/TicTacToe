@@ -1,4 +1,5 @@
-﻿using TicTacToeServer.Game;
+﻿using System.Text.Json;
+using TicTacToeServer.Game;
 using TicTacToeServer.Game.Utilities;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
@@ -10,7 +11,7 @@ public class ModifyBoxHandler : IncomingEvent {
 
     public void Execute( WebSocketClient socket_client, MessageObject data ) // X, Y
     {
-        Vector2 location = new( data.Body[ "x" ].GetInt32(), data.Body[ "y" ].GetInt32() );
+        Vector2 location = new( ( ( JsonElement )data.Body[ "x" ] ).GetInt32(), ( ( JsonElement )data.Body[ "y" ] ).GetInt32() );
 
         BoardType boardType = socket_client.Game?.MasterPlayer.Uuid == socket_client.Uuid
             ? BoardType.NAUGHT

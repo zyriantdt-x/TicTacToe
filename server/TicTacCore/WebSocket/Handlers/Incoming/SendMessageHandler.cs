@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json;
 using TicTacCore.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
@@ -8,7 +9,7 @@ public class SendMessageHandler : IncomingEvent {
     public string Identifier => "SEND_MESSAGE";
 
     public void Execute( WebSocketClient socket_client, MessageObject data ) {
-        string? message = data.Body[ "message" ].GetString();
+        string? message = ( ( JsonElement )data.Body[ "message" ] ).GetString();
         if( String.IsNullOrWhiteSpace( message ) ) {
             socket_client.Send( new ErrorHandler( "Chat message cannot be null, empty or solely whitespace" ) );
             return;

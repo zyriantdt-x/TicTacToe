@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json;
 using TicTacToeServer.Game;
 using TicTacToeServer.WebSocket.Handlers.Outgoing;
 using TicTacToeServer.WebSocket.Utilities;
@@ -16,7 +17,7 @@ public class JoinGameHandler : IncomingEvent {
 
     public void Execute( WebSocketClient socket_client, MessageObject data ) // GameId
     {
-        string? game_id = data.Body[ "uuid" ].GetString();
+        string? game_id = ( ( JsonElement )data.Body[ "uuid" ] ).GetString();
         if( game_id is null ) {
             socket_client.Send( new ErrorHandler( "Game is null" ) );
             return;
