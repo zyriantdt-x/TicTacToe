@@ -36,8 +36,18 @@ jobs:
           file: ./client/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/client:${{ env.TAG }}
-            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/client:latest
+            ${{ env.REGISTRY }}/${{ env.REPO }}/client:${{ env.TAG }}
+            ${{ env.REGISTRY }}/${{ env.REPO }}/client:latest
+            
+      - name: Build & push client (dev)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./client
+          file: ./client/Dockerfile-dev
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.REPO }}/client:${{ env.TAG }}-dev
+            ${{ env.REGISTRY }}/${{ env.REPO }}/client:dev
 
       - name: Build & push server
         uses: docker/build-push-action@v6
@@ -46,5 +56,5 @@ jobs:
           file: ./server/TicTacCore/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/server:${{ env.TAG }}
-            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/server:latest
+            ${{ env.REGISTRY }}/${{ env.REPO }}/server:${{ env.TAG }}
+            ${{ env.REGISTRY }}/${{ env.REPO }}/server:latest
