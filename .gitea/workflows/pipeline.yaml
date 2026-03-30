@@ -1,0 +1,53 @@
+name: pipeline
+
+on:
+  push:
+    tags:
+      - "*"
+
+env:
+  REGISTRY: ${{ gitea.server_url }}
+  OWNER: ${{ gitea.repository_owner }}
+  REPO: ${{ gitea.repository }}
+  TAG: ${{ gitea.ref_name }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to Gitea Container Registry
+        run: |
+          echo "${{ secrets.GITEA_TOKEN }}" | \
+          docker login ${{ gitea.server_url }} \
+            -u ${{ gitea.actor }} \
+            --password-stdin
+
+      - name: Build and push client image
+        run: |
+          IMAGE_BASE="$REGISTRY/$OWNER/$(basename $REPO)/client"
+
+          docker build \
+            -f client/Dockerfile \
+            -t $IMAGE_BASE:$TAG \
+            -t $IMAGE_BASE:latest \
+            .
+
+          docker push $IMAGE_BASE:$TAG
+          docker push $IMAGE_BASE:latest
+
+      - name: Build and push server image
+        run: |
+          IMAGE_BASE="$REGISTRY/$OWNER/$(basename $REPO)/server"
+
+          docker build \
+            -f server/TicTacToe/Dockerfile \
+            -t $IMAGE_BASE:$TAG \
+            -t $IMAGE_BASE:latest \
+            .
+
+          docker push $IMAGE_BASE:$TAG
+          docker push $IMAGE_BASE:latest
