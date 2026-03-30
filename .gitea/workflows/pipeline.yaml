@@ -6,7 +6,7 @@ on:
       - "*"
 
 env:
-  REGISTRY: ${{ gitea.server_url }}
+  REGISTRY: gitea.ellis.pw
   OWNER: ${{ gitea.repository_owner }}
   REPO: ${{ gitea.repository }}
   TAG: ${{ gitea.ref_name }}
