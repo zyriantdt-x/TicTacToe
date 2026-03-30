@@ -32,8 +32,8 @@ jobs:
       - name: Build & push client
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: client/Dockerfile
+          context: ./client
+          file: Dockerfile
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/client:${{ env.TAG }}
@@ -42,8 +42,8 @@ jobs:
       - name: Build & push server
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: server/TicTacToe/Dockerfile
+          context: ./server/TicTacCore
+          file: Dockerfile
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/server:${{ env.TAG }}
