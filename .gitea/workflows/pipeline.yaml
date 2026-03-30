@@ -38,8 +38,6 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/client:${{ env.TAG }}
             ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/client:latest
-          cache-from: type=registry
-          cache-to: type=registry,mode=max
 
       - name: Build & push server
         uses: docker/build-push-action@v6
@@ -50,5 +48,3 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/server:${{ env.TAG }}
             ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.REPO }}/server:latest
-          cache-from: type=registry
-          cache-to: type=registry,mode=max
