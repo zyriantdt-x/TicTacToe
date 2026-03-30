@@ -1,0 +1,8 @@
+services:
+  server:
+    image: gitea.ellis.pw/zyriantdtx/tictactoe/server:latest
+    environment:
+      ServerOptions__Host: 0.0.0.0
+      ServerOptions__Port: 1232
+  client:
+    image: gitea.ellis.pw/zyriantdtx/tictactoe/client:latest
